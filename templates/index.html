@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Scraper</title>
+  <style>
+    :root {
+      --bg: #f4f8f7;
+      --card: #ffffff;
+      --ink: #0f1720;
+      --muted: #526170;
+      --accent: #0c7c59;
+      --danger: #b42318;
+      --ok: #067647;
+      --line: #d5dee3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at top right, #d6efe5 0%, var(--bg) 50%);
+    }
+    .wrap {
+      width: min(1100px, 92vw);
+      margin: 28px auto;
+      display: grid;
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 32, 0.05);
+    }
+    h1 { margin: 0 0 6px 0; font-size: 1.4rem; }
+    .hint { color: var(--muted); margin: 0; }
+    form {
+      display: grid;
+      grid-template-columns: 1fr 180px 300px;
+      gap: 10px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-size: 0.86rem;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+    textarea, input, button {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      font: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    button {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .platform-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .alert { padding: 10px; border-radius: 10px; font-size: 0.92rem; }
+    .alert.success { background: #e6f7ef; color: var(--ok); }
+    .alert.error { background: #fdecec; color: var(--danger); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .text-col {
+      max-width: 390px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    @media (max-width: 900px) {
+      form { grid-template-columns: 1fr; }
+      .text-col { max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Social Media Scraper</h1>
+      <p class="hint">One database. Duplicate-proof inserts. Scrape by platform and keywords.</p>
+    </div>
+
+    <div class="card">
+      <form method="post" action="{{ url_for('scrape') }}">
+        <div>
+          <label for="keywords">Keywords (comma or newline separated)</label>
+          <textarea id="keywords" name="keywords" placeholder="dengue\nlamok\nmosquito" required></textarea>
+        </div>
+
+        <div>
+          <label for="limit_per_keyword">Max posts per keyword</label>
+          <input id="limit_per_keyword" name="limit_per_keyword" type="number" value="10" min="1" max="100" />
+        </div>
+
+        <div>
+          <label>Platform Button</label>
+          <div class="platform-buttons">
+            <button type="submit" name="platform" value="x">Scrape X</button>
+            <button type="submit" name="platform" value="youtube">Scrape YouTube</button>
+            <button type="submit" name="platform" value="facebook">Scrape Facebook</button>
+            <button type="submit" name="platform" value="threads">Scrape Threads</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    {% if message %}
+    <div class="card">
+      <div class="alert {{ status }}">{{ message }}</div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <h2 style="margin-top:0">Latest Stored Posts</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Platform</th>
+            <th>Keyword</th>
+            <th>Text</th>
+            <th>Location</th>
+            <th>Date</th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td>{{ row['platform'] }}</td>
+            <td>{{ row['keyword'] }}</td>
+            <td class="text-col">{{ row['post_text'] }}</td>
+            <td>{{ row['location'] or '' }}</td>
+            <td>{{ row['post_date'] or '' }}</td>
+            <td><a href="{{ row['post_url'] }}" target="_blank" rel="noreferrer">open</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6">No posts yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
